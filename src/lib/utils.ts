@@ -1,5 +1,6 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "~/generated/prisma/client";
+import { verifiedDatabaseUrl } from "./database-url";
 import { env } from "~/env";
 
 const globalForPrisma = globalThis as unknown as {
@@ -10,7 +11,7 @@ export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
     adapter: new PrismaPg({
-      connectionString: env.DATABASE_URL,
+      connectionString: verifiedDatabaseUrl(env.DATABASE_URL),
       connectionTimeoutMillis: 5_000,
     }),
   });

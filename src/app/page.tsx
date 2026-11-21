@@ -88,8 +88,7 @@ export default async function Home() {
           </p>
           <p>
             I learn by building, usually somewhere between a research question
-            and a product. The code, experiments, and questionable commit
-            messages live on my{" "}
+            and a product. The code, experiments, and commit history live on my{" "}
             <a href="/github" target="_blank" rel="noopener noreferrer">
               GitHub
             </a>
