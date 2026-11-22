@@ -49,7 +49,7 @@ const projects = [
   {
     number: "02",
     title: "Nudge",
-    href: "https://nudge.zaydkrunz.com",
+    href: "https://nudge.wiki",
     description:
       "Progressive, generated hints for Codeforces problems, backed by sandboxed agents and autonomous grading.",
     external: true,
