@@ -55,25 +55,41 @@ const posters = [
   },
 ];
 
-const papers = [
+const papers: {
+  type: string;
+  title: string;
+  authors?: string;
+  href: string;
+  action: string;
+}[] = [
+  {
+    type: "ICNC 2027 // ACCEPTED",
+    title: "Latency Prediction for Computation Offloading of ML Workloads at the Edge",
+    authors: "Manish Regmi, Zayd Krunz, Mehdi Ghasemi and Sarma Vrudhula",
+    href: "https://www.conf-icnc.org/2027/program.html#S1571065892",
+    action: "View program",
+  },
   {
     type: "CAPSTONE LAW // CASE STUDY",
     title:
       "Turkish Airlines Flight 981: Causation, Liability, Damages, and Ethical Responsibility",
     href: "/turkish-airlines.pdf",
+    action: "Read PDF",
   },
   {
     type: "AP SEMINAR // INDIVIDUAL WRITTEN ARGUMENT",
     title: "How AI Sycophancy Exacerbates the Crisis of Loneliness",
     href: "/iwa.pdf",
+    action: "Read PDF",
   },
   {
     type: "AP SEMINAR // INDIVIDUAL RESEARCH REPORT",
     title:
       "The Digital Engine of Democracy: How Social Media Algorithms Drive Political Polarization",
     href: "/irr.pdf",
+    action: "Read PDF",
   },
-] as const;
+];
 
 export default function ResearchPage() {
   return (
@@ -102,14 +118,15 @@ export default function ResearchPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.paper}
-                  aria-label={`Read paper: ${paper.title} (PDF, opens in a new tab)`}
+                  aria-label={`${paper.action} for ${paper.title} (opens in a new tab)`}
                 >
                   <div className={styles.paperCopy}>
                     <p className={styles.paperType}>{paper.type}</p>
                     <h3>{paper.title}</h3>
+                    {paper.authors && <p className={styles.authors}>{paper.authors}</p>}
                   </div>
                   <span className={styles.paperAction}>
-                    Read PDF <ArrowUpRight size={17} aria-hidden="true" />
+                    {paper.action} <ArrowUpRight size={17} aria-hidden="true" />
                   </span>
                 </a>
               </article>

@@ -78,6 +78,13 @@
   line-height: 1.55;
 }
 
+.authors {
+  margin: 0.45rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
 .paperCopy h3::after,
 .posterCopy h3::after {
   display: none;
