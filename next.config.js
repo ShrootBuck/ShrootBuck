@@ -69,13 +69,8 @@ const config = {
         permanent: true,
       },
       {
-        source: "/irr",
-        destination: "/irr.pdf",
-        permanent: true,
-      },
-      {
-        source: "/iwa",
-        destination: "/iwa.pdf",
+        source: "/letterboxd",
+        destination: "https://letterboxd.com/ShrootBuck",
         permanent: true,
       },
       {

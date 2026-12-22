@@ -170,9 +170,13 @@ export default async function Home() {
             <a href="/x" target="_blank" rel="noopener noreferrer">
               Twitter
             </a>
-            , and{" "}
+            ,{" "}
             <a href="/codeforces" target="_blank" rel="noopener noreferrer">
               Codeforces
+            </a>
+            , and{" "}
+            <a href="/letterboxd" target="_blank" rel="noopener noreferrer">
+              Letterboxd
             </a>
             . I&apos;m always open to collaborating, so feel free to reach out!
           </p>
