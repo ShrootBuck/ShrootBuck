@@ -171,6 +171,10 @@ export default async function Home() {
               Twitter
             </a>
             ,{" "}
+            <a href="/instagram" target="_blank" rel="noopener noreferrer">
+              Instagram
+            </a>
+            ,{" "}
             <a href="/codeforces" target="_blank" rel="noopener noreferrer">
               Codeforces
             </a>

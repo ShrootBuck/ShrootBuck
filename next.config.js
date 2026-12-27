@@ -64,6 +64,11 @@ const config = {
         permanent: true,
       },
       {
+        source: "/instagram",
+        destination: "https://www.instagram.com/zaydkrunz/",
+        permanent: true,
+      },
+      {
         source: "/codeforces",
         destination: "https://codeforces.com/profile/ShrootBuck",
         permanent: true,
