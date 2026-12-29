@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import BackToHomeLink from "~/components/back-to-home-link";
+import PageBreadcrumb from "~/components/page-breadcrumb";
 import styles from "./research.module.css";
 
 export const metadata: Metadata = {
@@ -94,7 +94,7 @@ const papers: {
 export default function ResearchPage() {
   return (
     <div className={`${styles.page} container`}>
-      <BackToHomeLink />
+      <PageBreadcrumb page="Research" />
 
       <header className={styles.header}>
         <h1>Research</h1>

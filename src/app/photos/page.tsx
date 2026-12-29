@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import BackToHomeLink from "~/components/back-to-home-link";
+import PageBreadcrumb from "~/components/page-breadcrumb";
 
 const photos: Record<string, { alt: string; width: number; height: number }> = {
   "1.jpeg": {
@@ -123,7 +123,7 @@ export default function PhotographyPage() {
   return (
     <main className="photo-page">
       <div className="container">
-        <BackToHomeLink />
+        <PageBreadcrumb page="Photos" />
         <header>
           <h1>Photos</h1>
           <h2>

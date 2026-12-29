@@ -1,30 +1,13 @@
 "use client";
 
 import FuzzyText from "~/components/FuzzyText/FuzzyText";
-import Link from "next/link";
+import PageBreadcrumb from "~/components/page-breadcrumb";
 
 export default function NotFound() {
   return (
-    <main className="relative flex min-h-[75dvh] flex-col">
+    <main className="relative container flex min-h-[75dvh] flex-col [&_canvas]:h-auto [&_canvas]:max-w-full">
       <h1 className="sr-only">404: Page not found</h1>
-      <div className="flex justify-start p-5">
-        <Link
-          id="not-found-back"
-          href="/"
-          className="inline-block w-fit max-w-full"
-        >
-          <span className="sr-only">Back to home</span>
-          <FuzzyText
-            baseIntensity={0.1}
-            hoverIntensity={0.25}
-            enableHover={true}
-            fontSize="clamp(1rem, 2vw, 1.5rem)"
-            fontWeight={600}
-          >
-            ← Back
-          </FuzzyText>
-        </Link>
-      </div>
+      <PageBreadcrumb page="404" />
       <div className="flex grow flex-col items-center justify-center p-4 text-center">
         <div className="mt-[-2rem] max-w-full overflow-hidden">
           <FuzzyText

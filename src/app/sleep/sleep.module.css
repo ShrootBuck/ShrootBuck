@@ -3,7 +3,7 @@
   --hair: #222935;
   width: min(100% - 2.5rem, 740px);
   margin: 0 auto;
-  padding: 2.4rem 0 1rem;
+  padding: 2rem 0 1rem;
   font-size: 0.88rem;
   color: var(--quiet);
   line-height: 1.5;
@@ -23,8 +23,6 @@
   outline-offset: 3px;
   border-radius: 4px;
 }
-.top,
-.top a,
 .dateBar,
 .buttons,
 .calendar,
@@ -38,19 +36,8 @@
   display: flex;
   align-items: center;
 }
-.top {
-  gap: 1rem;
-  margin-bottom: 2.25rem;
-}
-.top h1 {
-  font-weight: 700;
-}
-.top a {
-  gap: 0.55rem;
-  color: var(--accent-bright);
-}
-.slash {
-  color: #5f6c82;
+.page > nav {
+  margin-bottom: 1.75rem;
 }
 .dateBar,
 .hero,
@@ -341,13 +328,15 @@
   margin-top: 0.8rem;
   font-size: 0.86rem;
 }
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   .page {
-    padding-top: 1.3rem;
+    padding-top: 1rem;
   }
-  .top {
-    margin-bottom: 1.5rem;
+  .page > nav {
+    margin-bottom: 1rem;
   }
+}
+@media (max-width: 600px) {
   .calendar {
     font-size: 0.74rem;
   }

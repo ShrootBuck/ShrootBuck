@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowUpRight, FileText, Presentation } from "lucide-react";
-import BackToHomeLink from "~/components/back-to-home-link";
+import PageBreadcrumb from "~/components/page-breadcrumb";
 
 export const metadata: Metadata = {
   title: "Tiger Mountain Container Farm",
@@ -45,10 +45,13 @@ const presentationUrl = "/tiger-mountain/container-farm-presentation.pdf";
 export default function TigerMountainCaseStudy() {
   return (
     <main className="case-study-container container">
-      <nav className="case-study-topbar" aria-label="Case study navigation">
-        <BackToHomeLink />
+      <div className="case-study-topbar">
+        <PageBreadcrumb
+          parent={{ href: "/projects", label: "Projects" }}
+          page="Tiger Mountain"
+        />
         <span>CLIENT CASE STUDY // 2026</span>
-      </nav>
+      </div>
 
       <article>
         <header className="case-study-hero">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 
-import BackToHomeLink from "~/components/back-to-home-link";
+import PageBreadcrumb from "~/components/page-breadcrumb";
 import navierStokesPreview from "../../../public/presentations/navier-stokes.png";
 import extropicPreview from "../../../public/presentations/extropic.png";
 import proofsPreview from "../../../public/presentations/proofs.png";
@@ -61,7 +61,7 @@ const presentations = [
 export default function PresentationsPage() {
   return (
     <div className="presentations-page container">
-      <BackToHomeLink />
+      <PageBreadcrumb page="Presentations" />
       <header>
         <h1>Presentations</h1>
         <h2>Ideas worth a few slides.</h2>

@@ -1,7 +1,7 @@
 import { env } from "~/env";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowLeft } from "lucide-react";
+import PageBreadcrumb from "~/components/page-breadcrumb";
 import { z } from "zod";
 import { Journal, RefreshWhileOpen } from "./journal";
 import styles from "./sleep.module.css";
@@ -105,13 +105,7 @@ export default async function Sleep({
   return (
     <main className={styles.page}>
       <RefreshWhileOpen />
-      <div className={styles.top}>
-        <Link href="/">
-          <ArrowLeft size={15} /> Zayd Krunz
-        </Link>
-        <span className={styles.slash}>/</span>
-        <h1>Sleep</h1>
-      </div>
+      <PageBreadcrumb page="Sleep" asHeading />
       {data && data !== "offline" && !data.importing ? (
         <Journal key={data.day} data={data} />
       ) : (

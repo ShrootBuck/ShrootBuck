@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LucideMapPin } from "lucide-react";
-import BackToHomeLink from "~/components/back-to-home-link";
+import PageBreadcrumb from "~/components/page-breadcrumb";
 
 export const metadata: Metadata = {
   title: "Location",
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 export default function LocationPage() {
   return (
     <div className="container">
-      <BackToHomeLink />
+      <PageBreadcrumb page="Location" />
 
       <header>
         <h1 className="flex items-center justify-center gap-2">

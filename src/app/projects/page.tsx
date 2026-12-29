@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
-import BackToHomeLink from "~/components/back-to-home-link";
+import PageBreadcrumb from "~/components/page-breadcrumb";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -126,7 +126,7 @@ function ProjectList({ projects }: { projects: readonly Project[] }) {
 export default function ProjectsPage() {
   return (
     <div className="container">
-      <BackToHomeLink />
+      <PageBreadcrumb page="Projects" />
 
       <header>
         <h1>Projects</h1>

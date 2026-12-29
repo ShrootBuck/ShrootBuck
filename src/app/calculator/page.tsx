@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import BackToHomeLink from "~/components/back-to-home-link";
+import PageBreadcrumb from "~/components/page-breadcrumb";
 
 export const metadata: Metadata = {
   title: "Calculator",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 export default function CalculatorPage() {
   return (
     <div className="container">
-      <BackToHomeLink />
+      <PageBreadcrumb page="Calculator" />
       <header>
         <h1>Calculator</h1>
         <h2>A NumWorks simulator that runs entirely in your browser.</h2>
