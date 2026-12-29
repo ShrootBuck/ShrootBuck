@@ -38,7 +38,7 @@ export default async function Home() {
 
   return (
     <div className="container">
-      <header className="home-hero">
+      <header className="home-hero before:max-w-screen">
         <h1>Zayd Krunz</h1>
         <h2>
           Student
@@ -57,7 +57,10 @@ export default async function Home() {
 
         <LiveTime timezone={timezone} initialTime={initialTime} />
 
-        <nav className="header-nav" aria-label="Primary navigation">
+        <nav
+          className="header-nav max-sm:gap-x-5! max-sm:[&_.nav-separator]:hidden"
+          aria-label="Primary navigation"
+        >
           <Link href="/projects">Projects</Link>
           <span className="nav-separator" aria-hidden="true">
             /
@@ -71,6 +74,12 @@ export default async function Home() {
             /
           </span>
           <Link href="/photos">Photos</Link>
+          <span className="nav-separator" aria-hidden="true">
+            /
+          </span>
+          <Link href="/sleep" prefetch={false}>
+            Sleep
+          </Link>
         </nav>
       </header>
 
