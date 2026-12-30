@@ -1,13 +1,14 @@
 "use client";
 
 import {
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
-  MoveRight,
+  BedDouble,
+  MoonStar,
+  Sunrise,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Report } from "./page";
 import s from "./sleep.module.css";
 
@@ -32,15 +33,17 @@ const labels: Record<Stage, string> = {
 };
 const hour = 3600000;
 function duration(ms: number) {
+  if (ms > 0 && ms < 60000)
+    return ms < 1000 ? "<1s" : Math.floor(ms / 1000) + "s";
   const min = Math.round(ms / 60000);
-  if (min === 0 && ms > 0) return "<1m";
   return min < 60 ? min + "m" : Math.floor(min / 60) + "h " + (min % 60) + "m";
 }
-function clock(ms: number, timeZone: string) {
+function clock(ms: number, timeZone: string, seconds = false) {
   return new Date(ms).toLocaleTimeString("en-US", {
     timeZone,
     hour: "numeric",
     minute: "2-digit",
+    second: seconds ? "2-digit" : undefined,
   });
 }
 function shift(day: string, offset: number) {
@@ -75,43 +78,33 @@ export function RefreshWhileOpen() {
   return null;
 }
 
-function Sky() {
-  return (
-    <svg aria-hidden="true" className={s.sky} viewBox="0 0 210 110">
-      <defs>
-        <linearGradient id="lunar" x1="0" y1="0" x2="0.4" y2="1">
-          <stop stopColor="#f4faff" />
-          <stop offset="1" stopColor="#88aafa" />
-        </linearGradient>
-      </defs>
-      <g fill="#83a7dc">
-        {[
-          [19, 62],
-          [86, 24],
-          [77, 78],
-          [175, 25],
-          [191, 79],
-          [158, 88],
-          [128, 13],
-          [61, 44],
-          [29, 89],
-          [187, 49],
-          [106, 91],
-          [13, 34],
-        ].map(([cx, cy], i) => (
-          <circle key={i} cx={cx} cy={cy} r={i % 3 === 0 ? 1.45 : 0.9} />
-        ))}
-      </g>
-      <path
-        d="M143 23 A32 32 0 1 0 172 68 A34 34 0 0 1 143 23"
-        fill="url(#lunar)"
-      />
-      <path
-        d="M50 17l1.4 6.7L58 25l-6.6 1.3L50 33l-1.4-6.7L42 25l6.6-1.3zM89 49l1.2 5L95 55l-4.8 1L89 61l-1.2-5L83 55l4.8-1zM166 34l1.2 4.8L172 40l-4.8 1L166 46l-1.2-5L160 40l4.8-1z"
-        fill="#ccdeff"
-      />
-    </svg>
-  );
+// Align ticks to the session's local clock, even when the night crosses midnight.
+function timeAxis({ start, end, timeZone }: Session) {
+  const span = (end - start) / 60000;
+  const step =
+    [1, 5, 10, 15, 30, 60, 120, 180, 240, 360, 720].find(
+      (m) => span <= 5.5 * m,
+    ) ?? 1440;
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    hour: "numeric",
+    minute: "numeric",
+    timeZoneName: "short",
+  }).formatToParts(start);
+  const part = (type: string) => parts.find((p) => p.type === type)?.value;
+  const local =
+    Number(part("hour")) * 60 +
+    Number(part("minute")) +
+    (start % 60000) / 60000;
+  // Leave space for the first and last labels.
+  const first = Math.ceil((local + span * 0.06) / step) * step - local;
+  const ticks = [];
+  for (let offset = first; offset <= span * 0.94; offset += step) {
+    const time = start + Math.round(offset * 60000);
+    ticks.push({ time, label: clock(time, timeZone).replace(":00", "") });
+  }
+  return { ticks, zone: part("timeZoneName") };
 }
 
 function Stages({ session }: { session: Session }) {
@@ -130,76 +123,91 @@ function Stages({ session }: { session: Session }) {
       ),
     }))
     .filter((t) => t.ms);
-  const top = (stage: Stage) =>
-    totals.findIndex((t) => t.stage === stage) * 42 + 21;
+  const row = 48;
+  const middle = (stage: Stage) =>
+    (totals.findIndex((t) => t.stage === stage) + 0.5) * row;
   const pct = (time: number) => ((time - start) / (end - start)) * 100 + "%";
+  const short = selected && selected.end - selected.start < 60000;
   const detail = selected
-    ? [
-        labels[selected.stage],
-        clock(selected.start, timeZone) + " – " + clock(selected.end, timeZone),
-        duration(selected.end - selected.start),
-      ].join(" · ")
+    ? clock(selected.start, timeZone, short) +
+      " – " +
+      clock(selected.end, timeZone, short)
     : "No record";
-  const ticks = [0, 0.25, 0.5, 0.75, 1];
+  const { ticks, zone } = useMemo(() => timeAxis(session), [session]);
   return (
-    <>
-      <div className={s.chart}>
-        <div className={s.rails}>
-          {totals.map((t) => (
-            <div key={t.stage}>{labels[t.stage]}</div>
-          ))}
-        </div>
-        <div className={s.track} style={{ height: 42 * totals.length }}>
-          {totals.map((t) => (
-            <div key={t.stage} className={s.line} />
-          ))}
-          {ticks.map((f) => (
-            <div
-              key={f}
-              className={s.tick}
-              data-edge={f === 0 ? "first" : f === 1 ? "last" : undefined}
-              data-minor={f === 0.25 || f === 0.75}
-              style={{ left: f * 100 + "%" }}
-            >
-              <span>{clock(start + (end - start) * f, timeZone)}</span>
+    <div className={s.stages}>
+      <div className={s.heading}>
+        <h2>Sleep stages</h2>
+        {cursor === undefined ? (
+          <span title={timeZone}>
+            {timeZone.split("/").pop()?.replaceAll("_", " ")} · {zone}
+          </span>
+        ) : (
+          <span className={s.inspector}>
+            {selected && (
+              <strong style={{ color: colors[selected.stage] }}>
+                {labels[selected.stage]} ·{" "}
+                {duration(selected.end - selected.start)}
+              </strong>
+            )}
+            {detail}
+          </span>
+        )}
+      </div>
+      <div className={s.chart} style={{ gridAutoRows: row }}>
+        {totals.map(({ stage, ms }, i) => (
+          <div className={s.rail} key={stage} style={{ gridRow: i + 1 }}>
+            <span>
+              <i style={{ background: colors[stage] }} />
+              {labels[stage]}
+            </span>
+            <strong>{duration(ms)}</strong>
+          </div>
+        ))}
+        <div
+          className={s.track}
+          style={{ gridRow: "1 / span " + totals.length }}
+        >
+          {ticks.map(({ time, label }) => (
+            <div key={time} className={s.tick} style={{ left: pct(time) }}>
+              <span>{label}</span>
             </div>
           ))}
-          {segments.map((seg, i) => {
-            const y = top(seg.stage),
-              prev = segments[i - 1],
-              from = prev ? top(prev.stage) : y;
-            const color = colors[seg.stage];
-            return (
-              <div key={seg.start}>
-                {prev?.end === seg.start && from !== y && (
-                  <div
-                    className={s.join}
-                    style={{
-                      left: pct(seg.start),
-                      top: Math.min(from, y),
-                      height: Math.abs(y - from),
-                      background:
-                        "linear-gradient(" +
-                        (from < y
-                          ? colors[prev.stage] + "," + color
-                          : color + "," + colors[prev.stage]) +
-                        ")",
-                    }}
+          <svg width="100%" height="100%" aria-hidden="true">
+            {/* Paint all transitions behind the stages. Gaps stay empty. */}
+            <g stroke="#7194c4" strokeWidth="2" opacity="0.5">
+              {segments.map((seg, i) => {
+                const prev = segments[i - 1];
+                if (prev?.end !== seg.start || prev.stage === seg.stage)
+                  return null;
+                return (
+                  <line
+                    key={seg.start}
+                    x1={pct(seg.start)}
+                    x2={pct(seg.start)}
+                    y1={middle(prev.stage)}
+                    y2={middle(seg.stage)}
                   />
-                )}
-                <div
-                  className={s.block}
-                  style={{
-                    top: y - 12,
-                    left: pct(seg.start),
-                    width: ((seg.end - seg.start) * 100) / (end - start) + "%",
-                    background: color,
-                    opacity: cursor !== undefined && selected !== seg ? 0.5 : 1,
-                  }}
-                />
-              </div>
-            );
-          })}
+                );
+              })}
+            </g>
+            {/* A centered stroke keeps subpixel intervals visible at any width. */}
+            {segments.map((seg) => (
+              <rect
+                key={seg.start}
+                x={pct(seg.start)}
+                y={middle(seg.stage) - 10}
+                width={((seg.end - seg.start) * 100) / (end - start) + "%"}
+                height="20"
+                rx="4"
+                ry="4"
+                fill={colors[seg.stage]}
+                stroke={colors[seg.stage]}
+                strokeWidth="2"
+                opacity={selected && selected !== seg ? 0.45 : 1}
+              />
+            ))}
+          </svg>
           {cursor !== undefined && (
             <div className={s.cursor} style={{ left: pct(cursor) }} />
           )}
@@ -211,25 +219,25 @@ function Stages({ session }: { session: Session }) {
             value={cursor ?? start}
             className={s.scrub}
             aria-label="Inspect sleep stages"
-            aria-valuetext={cursor === undefined ? "Choose a time" : detail}
+            aria-valuetext={
+              selected
+                ? labels[selected.stage] +
+                  ", " +
+                  detail +
+                  ", " +
+                  duration(selected.end - selected.start)
+                : cursor === undefined
+                  ? "Choose a time"
+                  : detail
+            }
             onChange={(e) => setCursor(e.currentTarget.valueAsNumber)}
             onPointerMove={(e) => {
-              if (e.pointerType === "mouse" && !e.buttons) {
-                const bounds = e.currentTarget.getBoundingClientRect();
-                setCursor(
-                  Math.min(
-                    end - 1,
-                    Math.max(
-                      start,
-                      Math.floor(
-                        start +
-                          ((end - start) * (e.clientX - bounds.x)) /
-                            bounds.width,
-                      ),
-                    ),
-                  ),
-                );
-              }
+              if (e.pointerType !== "mouse" || e.buttons) return;
+              const bounds = e.currentTarget.getBoundingClientRect();
+              const fraction = (e.clientX - bounds.left) / bounds.width;
+              setCursor(
+                Math.min(end - 1, start + Math.floor((end - start) * fraction)),
+              );
             }}
             onPointerLeave={(e) => {
               if (e.pointerType === "mouse") setCursor(undefined);
@@ -239,38 +247,21 @@ function Stages({ session }: { session: Session }) {
               if (e.key === "Escape") setCursor(undefined);
               if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
                 e.preventDefault();
-                const forwards = e.key === "ArrowRight";
-                const target = forwards
-                  ? segments.find(
-                      (p) => cursor === undefined || p.start > cursor,
-                    )
-                  : [...segments]
-                      .reverse()
-                      .find((p) => cursor === undefined || p.end <= cursor);
+                const target =
+                  e.key === "ArrowRight"
+                    ? segments.find(
+                        (p) => cursor === undefined || p.start > cursor,
+                      )
+                    : [...segments]
+                        .reverse()
+                        .find((p) => cursor === undefined || p.end <= cursor);
                 if (target) setCursor(target.start);
               }
             }}
           />
         </div>
       </div>
-      <div
-        className={s.inspector}
-        style={{ color: selected ? colors[selected.stage] : undefined }}
-      >
-        {cursor === undefined ? "Select a stage to see its times" : detail}
-      </div>
-      <div className={s.totals}>
-        {totals.map(({ stage, ms }) => (
-          <div key={stage}>
-            <span>
-              <i style={{ background: colors[stage] }} />
-              {labels[stage]}
-            </span>
-            <strong>{duration(ms)}</strong>
-          </div>
-        ))}
-      </div>
-    </>
+    </div>
   );
 }
 
@@ -282,17 +273,38 @@ function Summary({ night }: { night: Night }) {
   const session = night.sessions.find((n) => n.start === chosen) ?? primary;
   const minutes = Math.round(night.asleep / 60000);
   return (
-    <>
+    <div>
       <div className={s.hero}>
-        <div>
-          <div className={s.eyebrow}>Time asleep</div>
+        <div className={s.total}>
+          <div className={s.metric}>
+            <MoonStar />
+            {night.sessions.length > 1 ? "Daily total" : "Time asleep"}
+          </div>
           <div className={s.value}>
-            {Math.floor(minutes / 60)}
-            <small>h</small> {minutes % 60}
-            <small>m</small>
+            <span>
+              {Math.floor(minutes / 60)}
+              <small>h</small>
+            </span>
+            <span>
+              {minutes % 60}
+              <small>m</small>
+            </span>
           </div>
         </div>
-        <Sky />
+        <div>
+          <div className={s.metric}>
+            <BedDouble />
+            Bedtime
+          </div>
+          <strong>{clock(session.start, session.timeZone)}</strong>
+        </div>
+        <div>
+          <div className={s.metric}>
+            <Sunrise />
+            Wake time
+          </div>
+          <strong>{clock(session.end, session.timeZone)}</strong>
+        </div>
       </div>
       {night.sessions.length > 1 && (
         <div className={s.tabs}>
@@ -311,23 +323,14 @@ function Summary({ night }: { night: Night }) {
           ))}
         </div>
       )}
-      <div className={s.interval}>
-        <span>
-          {clock(session.start, session.timeZone)}
-          <MoveRight size={15} />
-          {clock(session.end, session.timeZone)}
-        </span>
-        <span>{session.timeZone.replaceAll("_", " ")}</span>
-      </div>
       <Stages key={session.start + "-" + session.end} session={session} />
-    </>
+    </div>
   );
 }
 
 export function Journal({ data }: { data: Report }) {
   const { day, today, nights } = data;
   const router = useRouter();
-  const picker = useRef<HTMLInputElement>(null);
   const [selected, select] = useState<string>();
   const [hover, inspect] = useState<string>();
   const days = Array.from({ length: 30 }, (_, i) => shift(day, i - 29));
@@ -335,11 +338,15 @@ export function Journal({ data }: { data: Report }) {
     selected ?? (day === today ? nights[0]?.day : undefined) ?? day;
   const start = shift(day, -29);
   const night = nights.find((n) => n.day === current);
+  const focused = nights.find((n) => n.day === hover);
   const mean = nights.length
     ? nights.reduce((sum, n) => sum + n.asleep, 0) / nights.length
     : 0;
-  const scale = Math.max(10, ...nights.map((n) => Math.ceil(n.asleep / hour)));
-  const focused = nights.find((n) => n.day === hover);
+  const scale = Math.max(
+    12,
+    ...nights.map((n) => 3 * Math.ceil(n.asleep / (3 * hour))),
+  );
+
   function go(target: string) {
     const next = target > today ? today : target;
     if (next < "1970-01-01") return;
@@ -353,54 +360,23 @@ export function Journal({ data }: { data: Report }) {
   return (
     <>
       <div className={s.dateBar}>
-        <div className={s.buttons}>
-          <button
-            aria-label="Previous day"
-            disabled={current <= "1970-01-01"}
-            onClick={() => go(shift(current, -1))}
-          >
-            <ChevronLeft size={17} />
-          </button>
-          <label className={s.calendar}>
-            <CalendarDays size={15} />
-            {date(current, true)}
-            <input
-              ref={picker}
-              type="date"
-              aria-label="Wake date"
-              value={current}
-              min="1970-01-01"
-              max={today}
-              onClick={(e) => {
-                if (picker.current?.showPicker) {
-                  e.preventDefault();
-                  picker.current.showPicker();
-                }
-              }}
-              onChange={(e) => {
-                if (e.target.value) go(e.target.value);
-              }}
-            />
-          </label>
-          <button
-            aria-label="Next day"
-            disabled={current >= today}
-            onClick={() => go(shift(current, 1))}
-          >
-            <ChevronRight size={17} />
-          </button>
-        </div>
-        {(day !== today || current !== (nights[0]?.day ?? today)) && (
-          <button
-            className={s.latest}
-            onClick={() => {
-              select(undefined);
-              if (day !== today) router.push("/sleep", { scroll: false });
-            }}
-          >
-            Latest
-          </button>
-        )}
+        <button
+          aria-label="Previous day"
+          disabled={current <= "1970-01-01"}
+          onClick={() => go(shift(current, -1))}
+        >
+          <ChevronLeft size={17} />
+        </button>
+        <time dateTime={current} aria-live="polite">
+          {date(current, true)}
+        </time>
+        <button
+          aria-label="Next day"
+          disabled={current >= today}
+          onClick={() => go(shift(current, 1))}
+        >
+          <ChevronRight size={17} />
+        </button>
       </div>
       {night ? (
         <Summary key={night.day} night={night} />
@@ -413,27 +389,30 @@ export function Journal({ data }: { data: Report }) {
       <div className={s.history}>
         <div className={s.heading}>
           <h2>30-day history</h2>
+          <span className={s.period}>
+            {date(start)} – {date(day)}
+          </span>
           <div className={s.buttons}>
             <button
               aria-label="Earlier 30 days"
               onClick={() => go(shift(day, -30))}
               disabled={start <= "1970-01-01"}
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft size={17} />
             </button>
             <button
               aria-label="Later 30 days"
               onClick={() => go(shift(day, 30))}
               disabled={day === today}
             >
-              <ChevronRight size={16} />
+              <ChevronRight size={17} />
             </button>
           </div>
         </div>
         <div className={s.average}>
           {hover ? (
             <>
-              {date(hover)} ·{" "}
+              {date(hover, true)} ·{" "}
               <strong>
                 {focused ? duration(focused.asleep) : "No record"}
               </strong>
@@ -448,6 +427,15 @@ export function Journal({ data }: { data: Report }) {
           )}
         </div>
         <div className={s.bars} onMouseLeave={() => inspect(undefined)}>
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className={s.gridLine}
+              style={{ bottom: (i / 3) * 100 + "%" }}
+            >
+              <span>{(i * scale) / 3}h</span>
+            </div>
+          ))}
           {!!mean && (
             <div
               className={s.mean}
@@ -469,16 +457,15 @@ export function Journal({ data }: { data: Report }) {
                 onFocus={() => inspect(key)}
                 onBlur={() => inspect(undefined)}
                 disabled={key < "1970-01-01"}
-                onClick={() => {
-                  select(key);
-                  inspect(undefined);
-                }}
+                onClick={() => go(key)}
               >
                 <span
+                  className={s.bar}
+                  data-empty={!entry}
                   style={{
                     height: entry
                       ? (entry.asleep / (scale * hour)) * 100 + "%"
-                      : 2,
+                      : 3,
                   }}
                 />
               </button>
@@ -486,17 +473,13 @@ export function Journal({ data }: { data: Report }) {
           })}
         </div>
         <div className={s.axis}>
-          {[start, shift(day, -15), day].map((key) => (
-            <span key={key}>{date(key)}</span>
+          {[0, 7, 14, 21, 29].map((i) => (
+            <span key={i} style={{ left: (i / 29) * 100 + "%" }}>
+              {date(shift(start, i))}
+            </span>
           ))}
         </div>
       </div>
-      <p className={s.note}>
-        From Apple Health via{" "}
-        <a href="https://pickle-balls.com">Pickle Balls</a>. I group sleep and
-        naps by the local date I woke up. Awake time doesn’t count toward the
-        total.
-      </p>
     </>
   );
 }
